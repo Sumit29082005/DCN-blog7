@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Data Communication & Networking — DCN Blog</title>
+<style>
+  /* -------------------------
+     RESET & BASE
+     ------------------------- */
+  :root{
+    --bg:#0f1724;
+    --card:#0b1220;
+    --muted:#9aa6b2;
+    --accent:#2dd4bf;
+    --accent-2:#60a5fa;
+    --glass: rgba(255,255,255,0.04);
+    --glass-2: rgba(255,255,255,0.02);
+    --max-width:1100px;
+    --radius:14px;
+    --mono: "Segoe UI Mono", "Courier New", monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:
+      radial-gradient(1200px 600px at 10% 10%, rgba(96,165,250,0.06), transparent 8%),
+      radial-gradient(900px 400px at 90% 90%, rgba(45,212,191,0.04), transparent 8%),
+      var(--bg);
+    color:#e6eef6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:32px;
+    display:flex;
+    justify-content:center;
+  }
+
+  .container{
+    width:100%;
+    max-width:var(--max-width);
+    display:grid;
+    grid-template-columns: 320px 1fr;
+    gap:24px;
+    align-items:start;
+  }
+
+  /* -------------------------
+     SIDEBAR
+     ------------------------- */
+  aside.sidebar{
+    background:linear-gradient(180deg,var(--card), #071023 110%);
+    border-radius:var(--radius);
+    padding:20px;
+    position:sticky;
+    top:32px;
+    height:calc(100vh - 64px);
+    overflow:auto;
+    box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+  }
+  .logo{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:18px;
+  }
+  .logo .svgwrap{width:56px;height:56px;flex:0 0 56px;border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); display:grid;place-items:center; box-shadow:0 8px 30px rgba(96,165,250,0.08); }
+  .logo h1{font-size:16px;margin:0;line-height:1;color:#fff}
+  .logo p{margin:0;font-size:12px;color:var(--muted)}
+
+  nav.toc{margin-top:12px}
+  nav.toc a{
+    display:block;
+    padding:10px 12px;
+    color:var(--muted);
+    text-decoration:none;
+    border-radius:10px;
+    margin-bottom:8px;
+    font-size:14px;
+  }
+  nav.toc a:hover{background:var(--glass); color:#dff7f2}
+
+  .search{
+    margin-top:14px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .search input{
+    flex:1;
+    padding:10px 12px;
+    border-radius:10px;
+    border:none;
+    background:var(--glass-2);
+    color:inherit;
+    outline:none;
+  }
+
+  .sidebar .quick{
+    margin-top:18px;
+    padding:12px;
+    border-radius:10px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent 40%);
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  /* -------------------------
+     MAIN
+     ------------------------- */
+  main{
+    min-height:80vh;
+  }
+  .hero{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:22px;
+    border-radius:var(--radius);
+    display:flex;
+    gap:18px;
+    align-items:center;
+    margin-bottom:18px;
+    box-shadow: 0 10px 30px rgba(2,6,23,0.45);
+  }
+
+  .hero .title{
+    flex:1;
+  }
+  .hero h2{margin:0 0 6px 0;font-size:20px}
+  .hero p{margin:0;color:var(--muted);font-size:14px}
+
+  /* -------------------------
+     IMAGES STRIP (4 inline SVGs)
+     ------------------------- */
+  .visuals{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:flex-end;
+    flex:0 0 260px;
+  }
+  .visual{
+    width:58px;height:58px;border-radius:10px;background:linear-gradient(135deg, rgba(255,255,255,0.02), transparent);
+    display:grid;place-items:center;padding:6px;
+  }
+  /* animation helpers */
+  .spin{animation:spin 8s linear infinite}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .pulse{animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .float{animation:floaty 4.2s ease-in-out infinite}
+  @keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+  .blink{animation:blink 1.8s steps(2) infinite}
+  @keyframes blink{0%{opacity:1}50%{opacity:0.25}100%{opacity:1}}
+
+  /* -------------------------
+     ARTICLE & CARDS
+     ------------------------- */
+  article{
+    background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);
+    padding:20px;
+    border-radius:var(--radius);
+    color:#dfeef9;
+    line-height:1.55;
+  }
+  h3{margin-top:18px;margin-bottom:8px}
+  p.lead{color:var(--muted);margin-top:6px}
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:12px;
+    margin-top:12px;
+  }
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+    border-radius:12px;
+    padding:12px;
+    min-height:120px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+    transition:transform .28s ease, box-shadow .28s ease;
+  }
+  .card:hover{transform:translateY(-8px); box-shadow:0 14px 40px rgba(2,6,23,0.5)}
+  .card h4{margin:0 0 6px 0;font-size:15px}
+  .muted{color:var(--muted);font-size:13px}
+
+  pre.code{
+    background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:12px;border-radius:10px;overflow:auto;margin-top:12px;font-family:var(--mono);font-size:13px;color:#e6f6f2;
+  }
+
+  /* -------------------------
+     FOOTER
+     ------------------------- */
+  footer{margin-top:16px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+  .tags{display:flex;gap:8px}
+  .tag{padding:6px 8px;background:var(--glass);border-radius:999px;font-size:12px}
+
+  /* Responsive */
+  @media (max-width:980px){
+    .container{grid-template-columns: 1fr; padding:0; margin:0}
+    aside.sidebar{position:relative;height:auto;top:auto;padding-bottom:18px}
+    .visuals{justify-content:flex-start}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <div class="container" role="main">
+    <aside class="sidebar" aria-label="Site sidebar">
+      <div class="logo">
+        <div class="svgwrap" aria-hidden="true">
+          <!-- small network glyph -->
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="6.5" cy="6.5" r="2.6" fill="#fff" opacity="0.95"/>
+            <circle cx="17.5" cy="6.5" r="2.6" fill="#fff" opacity="0.9"/>
+            <circle cx="12" cy="16.2" r="2.8" fill="#fff" opacity="0.85"/>
+            <path d="M8.9 7.2L11.1 14.2" stroke="#063647" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M15.1 7.2L12.9 14.2" stroke="#063647" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>DCN Blog</h1>
+          <p>Data Communication & Networking — guides, diagrams, and notes</p>
+        </div>
+      </div>
+
+      <div class="search" role="search" aria-label="Search posts">
+        <input placeholder="Search topics (e.g., TCP/IP, OSI)"/>
+      </div>
+
+      <nav class="toc" aria-label="Table of contents">
+        <a href="#intro">Intro & Key Concepts</a>
+        <a href="#osi">OSI Model</a>
+        <a href="#tcpip">TCP/IP & Protocols</a>
+        <a href="#topologies">Topologies & Devices</a>
+        <a href="#media">Transmission Media</a>
+        <a href="#security">Network Security</a>
+      </nav>
+
+      <div class="quick" aria-live="polite">
+        <strong>Quick tips</strong>
+        <ul style="padding-left:16px;margin:8px 0 0 0;color:var(--muted)">
+          <li>Use clear layer separation when designing networks.</li>
+          <li>Understand both circuit and packet switching.</li>
+          <li>Keep devices up-to-date and segment networks for security.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main>
+      <article>
+        <div class="hero" id="intro">
+          <div class="title">
+            <h2>Essentials of Data Communication & Networking</h2>
+            <p class="lead">A concise but information-rich guide covering models, protocols, devices, media, and security. Perfect for students and beginners preparing notes or building a blog.</p>
+          </div>
+
+          <div class="visuals" aria-hidden="true">
+            <!-- 1) Rotating globe (represents internet) -->
+            <div class="visual spin" title="Internet globe">
+              <svg width="44" height="44" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="30" stroke="white" stroke-opacity="0.06" stroke-width="2" fill="none"/>
+                <g transform="translate(6,6)" stroke="#fff" stroke-opacity="0.9" stroke-width="1.4" fill="none">
+                  <ellipse cx="26" cy="26" rx="24" ry="12" />
+                  <path d="M26 2 v48"/>
+                  <path d="M2 14 q24 12 48 0" />
+                  <path d="M2 38 q24 -12 48 0" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- 2) Pulsing packet -->
+            <div class="visual pulse" title="Data packet">
+              <svg width="44" height="44" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="16" width="44" height="32" rx="6" fill="none" stroke="#fff" stroke-opacity="0.9" stroke-width="1.8"/>
+                <path d="M18 24h28" stroke="#fff" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="18" cy="36" r="2.6" fill="#fff"/>
+                <circle cx="46" cy="36" r="2.6" fill="#fff"/>
+              </svg>
+            </div>
+
+            <!-- 3) Floating cable -->
+            <div class="visual float" title="Transmission medium">
+              <svg width="44" height="44" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 44 q20 -30 48 0" fill="none" stroke="#fff" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round"/>
+                <rect x="10" y="8" width="12" height="8" rx="2" fill="#fff" opacity="0.06"/>
+              </svg>
+            </div>
+
+            <!-- 4) Blinking router -->
+            <div class="visual blink" title="Router">
+              <svg width="44" height="44" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="18" width="48" height="28" rx="5" fill="none" stroke="#fff" stroke-opacity="0.9" stroke-width="1.6"/>
+                <circle cx="20" cy="32" r="2.6" fill="#fff"/>
+                <circle cx="32" cy="32" r="2.6" fill="#fff"/>
+                <circle cx="44" cy="32" r="2.6" fill="#fff"/>
+                <path d="M16 12 v6" stroke="#fff" stroke-opacity="0.9" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M48 12 v6" stroke="#fff" stroke-opacity="0.9" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Foundation -->
+        <h3 id="what">What is Data Communication?</h3>
+        <p>
+          <strong>Data communication</strong> is the exchange of data between two or more devices via some form of transmission medium such as copper wire, fiber optics, or wireless. A complete data communication system typically has the following elements:
+        </p>
+        <ul>
+          <li><strong>Sender</strong> — origin of the data.</li>
+          <li><strong>Receiver</strong> — destination of the data.</li>
+          <li><strong>Medium</strong> — channel of transmission.</li>
+          <li><strong>Message</strong> — actual data being transferred.</li>
+          <li><strong>Protocol</strong> — set of rules governing communication.</li>
+        </ul>
+
+        <!-- OSI -->
+        <h3 id="osi">OSI Model — Layered Approach</h3>
+        <p class="muted">The OSI model divides network tasks into 7 conceptual layers to standardize functions and encourage interoperability.</p>
+
+        <div class="grid" aria-hidden="false">
+          <div class="card">
+            <h4>Layer 7 — Application</h4>
+            <p class="muted">User-facing apps and protocols (HTTP, FTP, SMTP). Deals with network services for applications such as web browsers and email clients.</p>
+          </div>
+          <div class="card">
+            <h4>Layer 6 — Presentation</h4>
+            <p class="muted">Data formatting, encryption, compression (e.g., TLS, character encoding).</p>
+          </div>
+          <div class="card">
+            <h4>Layer 5 — Session</h4>
+            <p class="muted">Session management: opening, closing, and managing dialogs between applications.</p>
+          </div>
+          <div class="card">
+            <h4>Layer 4 — Transport</h4>
+            <p class="muted">End-to-end connections, reliability, flow control (TCP, UDP). Key functions: segmentation, retransmission, error detection.</p>
+          </div>
+          <div class="card">
+            <h4>Layer 3 — Network</h4>
+            <p class="muted">Logical addressing and routing (IP). Decides the best path for data across networks.</p>
+          </div>
+          <div class="card">
+            <h4>Layer 2 — Data Link</h4>
+            <p class="muted">Framing, MAC addressing, error detection on a single physical link (Ethernet, PPP).</p>
+          </div>
+          <div class="card">
+            <h4>Layer 1 — Physical</h4>
+            <p class="muted">Electrical/optical/radio signals, physical connectors, bit-level transmission.</p>
+          </div>
+          <div class="card">
+            <h4>Layer mapping tip</h4>
+            <p class="muted">Real systems often blend layers; TCP/IP model is a 4-layer practical variant: Application, Transport, Internet, Link.</p>
+          </div>
+        </div>
+
+        <!-- Protocols -->
+        <h3 id="tcpip">TCP/IP & Key Protocols</h3>
+        <p>
+          The <strong>TCP/IP</strong> suite is the practical foundation of the internet. Important protocols:
+        </p>
+        <ul>
+          <li><strong>IP</strong> — addressing & routing (IPv4, IPv6).</li>
+          <li><strong>TCP</strong> — reliable, ordered, connection-oriented transport.</li>
+          <li><strong>UDP</strong> — connectionless, lower-latency (DNS, streaming).</li>
+          <li><strong>ICMP</strong> — control messages, diagnostics (ping, traceroute).</li>
+          <li><strong>HTTP/HTTPS</strong> — web traffic; TLS for encryption.</li>
+          <li><strong>DNS</strong> — name resolution (domain → IP).</li>
+        </ul>
+
+        <div style="margin-top:12px" aria-hidden="true">
+          <pre class="code">
+// Example: packet journey (simplified)
+//
+// App makes HTTP request -> TCP segments -> IP packets -> Ethernet frames -> Physical bits
+//
+// Response follows reverse path and traverses routers using IP routing tables.
+          </pre>
+        </div>
+
+        <!-- Topologies & Devices -->
+        <h3 id="topologies">Topologies, Switching, and Network Devices</h3>
+        <div class="grid">
+          <div class="card">
+            <h4>Topologies</h4>
+            <p class="muted">Common physical/logical topologies include: bus, star, ring, mesh, tree. Each has tradeoffs: fault tolerance, cabling cost, latency.</p>
+          </div>
+          <div class="card">
+            <h4>Switching types</h4>
+            <p class="muted">Circuit switching (guaranteed path), packet switching (statistical multiplexing). The internet uses packet switching for efficiency and robustness.</p>
+          </div>
+          <div class="card">
+            <h4>Key devices</h4>
+            <p class="muted"><strong>Hub:</strong> Layer-1 repeater; <strong>Switch:</strong> Layer-2 frame forwarder (MAC table); <strong>Router:</strong> Layer-3 device (routes packets between networks); <strong>Firewall:</strong> filters traffic.</p>
+          </div>
+          <div class="card">
+            <h4>Wireless</h4>
+            <p class="muted">Access Points (APs), controllers, and standards (802.11 family). Understand channels, SSIDs, and interference management.</p>
+          </div>
+        </div>
+
+        <!-- Media -->
+        <h3 id="media">Transmission Media & Characteristics</h3>
+        <p>
+          Transmission media affect bandwidth, latency, and error rates.
+        </p>
+        <ul>
+          <li><strong>Twisted pair (UTP/STP)</strong> — cheap, used for Ethernet (Cat5e/Cat6). Susceptible to EMI but shielded variants exist.</li>
+          <li><strong>Coaxial</strong> — legacy broadband & cable.</li>
+          <li><strong>Fiber optics</strong> — very high bandwidth & low attenuation; single-mode and multi-mode types.</li>
+          <li><strong>Wireless</strong> — convenient but shared medium with variable latency and interference (Bluetooth, Wi-Fi, Cellular).</li>
+        </ul>
+
+        <div class="grid" style="margin-top:6px">
+          <div class="card">
+            <h4>Latency vs Bandwidth</h4>
+            <p class="muted">Latency: propagation + processing delays; Bandwidth: bits/sec. Both matter (e.g., gaming needs low latency; backups need high throughput).</p>
+          </div>
+          <div class="card">
+            <h4>Error & Flow Control</h4>
+            <p class="muted">Automatic Repeat Request (ARQ) and checksums for reliability; sliding window for flow control (TCP windowing).</p>
+          </div>
+        </div>
+
+        <!-- Security -->
+        <h3 id="security">Network Security Basics</h3>
+        <p>
+          Security is crucial. Key concepts:
+        </p>
+        <ul>
+          <li><strong>Confidentiality</strong> — encryption (TLS, IPsec).</li>
+          <li><strong>Integrity</strong> — hashing & signatures.</li>
+          <li><strong>Authentication</strong> — proving identity (certificates, keys).</li>
+          <li><strong>Segmentation</strong> — VLANs, subnets to limit broadcast domains and reduce attack surface.</li>
+        </ul>
+
+        <div class="grid" style="margin-top:12px">
+          <div class="card">
+            <h4>Common defenses</h4>
+            <p class="muted">Firewalls, IDS/IPS, VPNs, regular patching, secure configuration, strong passwords and MFA, network monitoring.</p>
+          </div>
+          <div class="card">
+            <h4>Practical checklist</h4>
+            <p class="muted">Use encryption for sensitive data, segment admin networks, disable unnecessary services, log and monitor anomalies.</p>
+          </div>
+        </div>
+
+        <!-- Further reading -->
+        <h3 id="learn">How to Learn & Practice</h3>
+        <p>
+          Combine theory and hands-on practice:
+        </p>
+        <ol>
+          <li>Read OSI/TCP-IP conceptual chapters and protocol RFCs for deep understanding.</li>
+          <li>Use packet analyzers (Wireshark) to inspect real traffic.</li>
+          <li>Set up a home lab: switches, routers (or virtual ones like GNS3, Cisco Packet Tracer), and experiment with VLANs and routing protocols.</li>
+          <li>Practice subnetting, routing tables, and firewall rules daily until fluent.</li>
+        </ol>
+
+        <footer>
+          <div>
+            <small>Last updated: <strong>November 18, 2025</strong></small>
+            <div style="margin-top:6px;color:var(--muted)">Author: DCN Notes • Licence: CC BY-NC</div>
+          </div>
+          <div class="tags" aria-hidden="true">
+            <span class="tag">OSI</span>
+            <span class="tag">TCP/IP</span>
+            <span class="tag">Routing</span>
+            <span class="tag">Security</span>
+          </div>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <!-- Small accessibility helpers (keyboard focus style) -->
+  <style>
+    a:focus, input:focus, button:focus { outline: 3px solid rgba(96,165,250,0.18); outline-offset:2px; border-radius:6px }
+    ::-webkit-scrollbar { height:10px; width:10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.03); border-radius:999px }
+  </style>
+</body>
+</html>
